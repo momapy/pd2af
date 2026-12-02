@@ -289,6 +289,7 @@ def _build_dot_graph(
     new_layout_builder: typing.Any,
     compartment_layout_classes: typing.Any,
     reversed_arc_classes: typing.Any = (),
+    rank_direction: str = "BT",
 ) -> typing.Any:
     """Build the pydot graph from the built layout.
 
@@ -397,7 +398,7 @@ def _build_dot_graph(
         id_to_layout_element[layout_element_builder.id_] = layout_element_builder
     dot_graph.set("ranksep", 1.0)
     dot_graph.set("nodesep", 0.5)
-    dot_graph.set("rankdir", "BT")
+    dot_graph.set("rankdir", rank_direction)
     return (
         dot_graph,
         id_to_layout_element,
@@ -749,6 +750,7 @@ def make_auto_layout(
     ),
     reversed_arc_classes: typing.Any = (),
     operator_arc_resolver: typing.Any = None,
+    rank_direction: str = "BT",
 ) -> typing.Any:
     """Reposition an already-built layout with graphviz (dot).
 
@@ -762,6 +764,9 @@ def make_auto_layout(
     ``operator_arc_resolver`` overrides the rebuilt segments of selected arcs
     (see :func:`_rebuild_arc_geometry`). Both default to inert, so callers
     that pass neither (e.g. CellDesigner) are unaffected.
+
+    ``rank_direction`` is the graphviz ``rankdir`` the ranks are laid out in
+    (``"BT"`` by default).
 
     The root layout of the returned map is fitted around the repositioned
     elements (see :func:`harmonize_root_layout`).
@@ -778,6 +783,7 @@ def make_auto_layout(
         new_layout_builder,
         compartment_layout_classes,
         reversed_arc_classes=reversed_arc_classes,
+        rank_direction=rank_direction,
     )
     id_to_new_layout_element_builder = _reposition_from_dot(
         dot_graph,

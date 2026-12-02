@@ -278,6 +278,27 @@ class TestDotGraphCompartmentClusters:
         assert dot_graph.get_nodes() == []
 
 
+class TestDotGraphRankDirection:
+    @staticmethod
+    def _build_dot_graph(**keyword_arguments):
+        map_builder = types.SimpleNamespace(
+            model=types.SimpleNamespace(compartments=[]),
+            layout_model_mapping=momapy.core.mapping.LayoutModelMappingBuilder(),
+        )
+        layout_builder = types.SimpleNamespace(layout_elements=[])
+        dot_graph, *_ = pd2af.building.layout._build_dot_graph(
+            map_builder, layout_builder, (), **keyword_arguments
+        )
+        return dot_graph
+
+    def test_default_rank_direction_is_bottom_to_top(self):
+        assert self._build_dot_graph().get("rankdir") == "BT"
+
+    def test_rank_direction_is_passed_to_dot(self):
+        dot_graph = self._build_dot_graph(rank_direction="LR")
+        assert dot_graph.get("rankdir") == "LR"
+
+
 _CELLDESIGNER_COMPARTMENT_LAYOUT_CLASSES = tuple(
     layout_class
     for layout_class in vars(momapy.celldesigner).values()
